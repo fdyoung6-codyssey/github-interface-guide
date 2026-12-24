@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub 인터페이스 &amp; Git 명령어 가이드</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --border: #e1e6ef;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --blue-bg: #e0f2fe;
+      --blue-text: #0369a1;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --peach-bg: #ffedd5;
+      --peach-text: #c2410c;
+      --purple-bg: #f3e8ff;
+      --purple-text: #7e22ce;
+      --code-bg: #f1f5f9;
+      --dark-code: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* 상단 전역 내비게이션 헤더 */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-links a:hover {
+      color: var(--blue-text);
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      color: var(--muted);
+      margin: 0 auto;
+      max-width: 640px;
+    }
+
+    /* 다이어그램 카드 */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 44px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .diagram-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* 섹션 타이틀 */
+    .section-title {
+      font-size: 1.3rem;
+      margin: 44px 0 16px;
+      scroll-margin-top: 76px;
+    }
+
+    /* 인터랙티브 탭 영역 */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--blue-bg);
+      border-color: #bae6fd;
+      color: var(--blue-text);
+    }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+    }
+    .tab-panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+    .tab-panel ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+    .tab-panel li {
+      margin-bottom: 8px;
+    }
+
+    /* 단축키 치트시트 */
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .shortcut-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    kbd {
+      background: var(--code-bg);
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .shortcut-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Git 명령어 치트시트 */
+    .git-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .git-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .git-card-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .git-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .git-table th, .git-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .git-table tr:last-child td {
+      border-bottom: none;
+    }
+    .cmd-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    code.cmd {
+      background: var(--code-bg);
+      color: #0f172a;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+    }
+    .copy-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: #bae6fd;
+    }
+
+    /* 표준 작업 흐름 코드 블록 */
+    .workflow-box {
+      background: var(--dark-code);
+      color: #e2e8f0;
+      padding: 20px 24px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .workflow-box .comment {
+      color: #94a3b8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 640px) {
+      .git-table th:nth-child(2),
+      .git-table td:nth-child(2) {
+        display: block;
+        padding-top: 2px;
+      }
+      .git-table td:nth-child(1) {
+        display: block;
+        border-bottom: none;
+        padding-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>username / github-interface-guide</span>
+        <span class="badge">Public</span>
+      </div>
+      <nav class="nav-links" aria-label="페이지 내 이동">
+        <a href="#interface">인터페이스</a>
+        <a href="#shortcuts">단축키</a>
+        <a href="#git-cheatsheet">Git 치트시트</a>
+        <a href="#workflow">작업 흐름</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>깃허브(GitHub) 인터페이스 &amp; Git 가이드</h1>
+      <p>저장소(Repository) 화면의 주요 구역을 다이어그램으로 한눈에 파악하고, 자주 쓰는 단축키와 Git 핵심 명령어를 바로 복사해 사용해 보세요.</p>
+    </section>
+
+    <!-- 다이어그램 이미지 섹션 -->
+    <section class="diagram-card">
+      <img src="github-diagram.png" alt="깃허브 저장소 인터페이스 구조 다이어그램 (파스텔톤)" />
+      <p class="diagram-caption">※ 이미지를 같은 폴더에 <code>github-diagram.png</code>로 저장하면 위 영역에 다이어그램이 표시됩니다.</p>
+    </section>
+
+    <!-- 인터랙티브 탭 가이드 -->
+    <h2 class="section-title" id="interface">영역별 핵심 기능 살펴보기</h2>
+    <nav class="tabs" aria-label="깃허브 인터페이스 탭">
+      <button class="tab-btn active" onclick="selectTab('nav', this)">1. 전역 내비게이션</button>
+      <button class="tab-btn" onclick="selectTab('code', this)">2. Code 탭</button>
+      <button class="tab-btn" onclick="selectTab('issues', this)">3. Issues &amp; PR</button>
+      <button class="tab-btn" onclick="selectTab('actions', this)">4. Actions</button>
+      <button class="tab-btn" onclick="selectTab('settings', this)">5. Settings</button>
+    </nav>
+    <section class="tab-panel" id="tab-content"></section>
+
+    <!-- 단축키 치트시트 -->
+    <h2 class="section-title" id="shortcuts">꼭 알아두면 좋은 기본 단축키</h2>
+    <section class="shortcuts-grid">
+      <div class="shortcut-item"><kbd>/</kbd><span class="shortcut-desc">어디서든 검색창 활성화</span></div>
+      <div class="shortcut-item"><kbd>.</kbd><span class="shortcut-desc">웹 에디터(github.dev) 열기</span></div>
+      <div class="shortcut-item"><kbd>t</kbd><span class="shortcut-desc">저장소 내 파일 빠르게 검색</span></div>
+      <div class="shortcut-item"><kbd>l</kbd><span class="shortcut-desc">코드 화면에서 특정 줄 이동</span></div>
+      <div class="shortcut-item"><kbd>g</kbd> + <kbd>c</kbd><span class="shortcut-desc">Code 탭으로 이동</span></div>
+      <div class="shortcut-item"><kbd>g</kbd> + <kbd>i</kbd><span class="shortcut-desc">Issues 탭으로 이동</span></div>
+      <div class="shortcut-item"><kbd>g</kbd> + <kbd>p</kbd><span class="shortcut-desc">Pull Requests 탭으로 이동</span></div>
+      <div class="shortcut-item"><kbd>?</kbd><span class="shortcut-desc">현재 화면 단축키 목록 보기</span></div>
+    </section>
+
+    <!-- Git 명령어 치트시트 -->
+    <h2 class="section-title" id="git-cheatsheet">Git 핵심 명령어 치트시트</h2>
+    <div id="git-sections"></div>
+
+    <!-- 표준 작업 흐름 -->
+    <h2 class="section-title" id="workflow">실무 표준 작업 흐름 (예시)</h2>
+    <pre class="workflow-box"><code><span class="comment"># 1. 최신 코드 받아오기</span>
+git switch main
+git pull origin main
+
+<span class="comment"># 2. 작업용 브랜치 생성 및 이동</span>
+git switch -c feat/login
+
+<span class="comment"># 3. 코드 수정 후 상태 확인 및 커밋</span>
+git status
+git add .
+git commit -m "feat: 로그인 기능 추가"
+
+<span class="comment"># 4. 원격 저장소(GitHub)에 브랜치 업로드</span>
+git push -u origin feat/login</code></pre>
+  </main>
+
+  <footer>
+    GitHub Interface &amp; Git Cheatsheet · Hosted on GitHub Pages
+  </footer>
+
+  <script>
+    const tabData = {
+      nav: {
+        title: "1. 상단 전역 내비게이션 바",
+        summary: "모든 페이지 상단에 고정되어 있어 작업 흐름을 끊지 않고 빠르게 이동할 수 있는 영역입니다.",
+        items: [
+          "<strong>메뉴 버튼(≡):</strong> 대시보드, Issues, Pull Requests, 탐색(Explore) 등 주요 화면으로 이동합니다.",
+          "<strong>검색창(/):</strong> 저장소, 코드, 이슈, 사용자를 한 번에 검색합니다.",
+          "<strong>만들기(+) 버튼:</strong> 새 저장소 생성, 저장소 가져오기, Gist 작성을 바로 실행합니다.",
+          "<strong>알림(종 모양) &amp; 프로필:</strong> 멘션·리뷰 요청 확인 및 계정 설정(Settings)으로 접근합니다."
+        ]
+      },
+      code: {
+        title: "2. Code(코드) 탭과 우측 사이드바",
+        summary: "프로젝트의 폴더 구조와 소스 코드를 탐색하고, 이력을 추적하는 기본 화면입니다.",
+        items: [
+          "<strong>브랜치/태그 드롭다운:</strong> 작업할 브랜치나 특정 버전의 태그(예: v1.0.0)를 전환합니다.",
+          "<strong>초록색 Code 버튼:</strong> 로컬로 복제(Clone)할 URL을 복사하거나 ZIP 파일로 내려받습니다.",
+          "<strong>History &amp; Blame:</strong> 파일 전체 수정 내역과 각 줄을 작성한 커밋 이력을 확인합니다.",
+          "<strong>우측 사이드바:</strong> About(소개·링크), Releases(버전 배포), Packages, Languages 비율을 보여줍니다."
+        ]
+      },
+      issues: {
+        title: "3. Issues(이슈)와 Pull Requests(PR)",
+        summary: "버그 리포트부터 코드 리뷰, 병합(Merge)까지 깃허브 협업이 이루어지는 핵심 공간입니다.",
+        items: [
+          "<strong>Issues 메타데이터:</strong> 우측 사이드바에서 Assignees(담당자), Labels(태그), Milestone(기한)을 지정합니다.",
+          "<strong>PR Files changed:</strong> 추가(초록)·삭제(빨강) 코드를 비교하고 줄 번호 옆 + 버튼으로 코멘트를 남깁니다.",
+          "<strong>Review changes:</strong> Comment, Approve(승인), Request changes(수정 요청) 중 하나를 선택합니다.",
+          "<strong>병합 옵션:</strong> Merge commit, Squash and merge, Rebase and merge 중 팀 규칙에 맞게 반영합니다."
+        ]
+      },
+      actions: {
+        title: "4. Actions(액션) 자동화 파이프라인",
+        summary: "코드가 푸시되거나 PR이 열릴 때 자동으로 실행되는 테스트·빌드·배포(CI/CD) 과정을 모니터링합니다.",
+        items: [
+          "<strong>워크플로우 목록:</strong> <code>.github/workflows/</code> 폴더의 YAML 파일들이 좌측에 나열됩니다.",
+          "<strong>실행 기록과 로그:</strong> 실패한 단계를 클릭해 상세 로그를 확인하고 <code>Re-run jobs</code>로 재실행합니다."
+        ]
+      },
+      settings: {
+        title: "5. Settings(설정): 저장소의 통제실",
+        summary: "관리자 권한이 있을 때 보이는 탭으로, 저장소의 보안과 배포 환경을 제어합니다.",
+        items: [
+          "<strong>General:</strong> 저장소 이름 변경, 기본 브랜치 설정, 공개/비공개 전환 및 삭제(Danger Zone).",
+          "<strong>Branches:</strong> 핵심 브랜치에 직접 푸시를 막고 PR 승인을 강제하는 보호 규칙 설정.",
+          "<strong>Pages:</strong> HTML/CSS/JS 정적 웹사이트를 무료로 호스팅하는 GitHub Pages 배포 설정.",
+          "<strong>Secrets and variables:</strong> API 키 등 민감한 정보를 암호화하여 Actions에서 안전하게 사용."
+        ]
+      }
+    };
+
+    const gitSections = [
+      {
+        title: "1. 초기 설정 (최초 1회)",
+        badge: "Config",
+        badgeBg: "var(--blue-bg)",
+        badgeText: "var(--blue-text)",
+        commands: [
+          ["git config --global user.name \"이름\"", "전역 사용자 이름 설정"],
+          ["git config --global user.email \"이메일\"", "전역 사용자 이메일 설정"],
+          ["git config --list", "현재 적용된 Git 설정 목록 확인"]
+        ]
+      },
+      {
+        title: "2. 저장소 시작 및 상태 확인",
+        badge: "Init / Status",
+        badgeBg: "var(--green-bg)",
+        badgeText: "var(--green-text)",
+        commands: [
+          ["git init", "현재 폴더를 새로운 Git 저장소로 초기화"],
+          ["git clone <URL>", "원격 저장소(GitHub 등)를 내 컴퓨터로 복제"],
+          ["git status", "변경된 파일, 스테이징 여부, 현재 브랜치 확인"],
+          ["git log --oneline --graph", "커밋 이력을 한 줄 요약 및 브랜치 그래프로 확인"]
+        ]
+      },
+      {
+        title: "3. 기본 작업 사이클",
+        badge: "Add / Commit / Push",
+        badgeBg: "var(--peach-bg)",
+        badgeText: "var(--peach-text)",
+        commands: [
+          ["git add .", "변경된 모든 파일을 스테이징 영역에 추가"],
+          ["git commit -m \"메시지\"", "스테이징된 변경 사항을 메시지와 함께 기록"],
+          ["git push origin <브랜치명>", "로컬 커밋 내역을 원격 저장소에 업로드"],
+          ["git pull origin <브랜치명>", "원격 저장소의 최신 변경 사항을 내려받아 병합"]
+        ]
+      },
+      {
+        title: "4. 브랜치와 병합",
+        badge: "Branch / Merge",
+        badgeBg: "var(--purple-bg)",
+        badgeText: "var(--purple-text)",
+        commands: [
+          ["git branch", "로컬 브랜치 목록 확인"],
+          ["git switch -c <브랜치명>", "새 브랜치를 생성함과 동시에 이동"],
+          ["git merge <브랜치명>", "지정한 브랜치의 변경 사항을 현재 브랜치에 병합"],
+          ["git branch -d <브랜치명>", "병합이 끝난 로컬 브랜치 삭제"]
+        ]
+      },
+      {
+        title: "5. 변경 사항 되돌리기 및 임시 저장",
+        badge: "Restore / Stash",
+        badgeBg: "var(--blue-bg)",
+        badgeText: "var(--blue-text)",
+        commands: [
+          ["git restore <파일명>", "add 하지 않은 파일의 수정 사항을 마지막 커밋으로 되돌림"],
+          ["git restore --staged <파일명>", "git add로 스테이징된 파일을 해제"],
+          ["git stash", "현재 작업 내용을 임시 공간에 보관"],
+          ["git stash pop", "임시 보관했던 내용을 다시 꺼내어 적용"],
+          ["git reset --soft HEAD~1", "마지막 커밋을 취소하되 코드와 스테이징 상태 유지"]
+        ]
+      }
+    ];
+
+    function selectTab(key, btn) {
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const data = tabData[key];
+      const listHtml = data.items.map(item => `<li>${item}</li>`).join("");
+      document.getElementById("tab-content").innerHTML = `
+        <h3>${data.title}</h3>
+        <p style="margin:0; color: var(--muted);">${data.summary}</p>
+        <ul>${listHtml}</ul>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyCmd(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "복사됨!";
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      });
+    }
+
+    function renderGitCheatsheet() {
+      const container = document.getElementById("git-sections");
+      container.innerHTML = gitSections.map(sec => {
+        const rows = sec.commands.map(([cmd, desc]) => {
+          const safeCmd = escapeHtml(cmd);
+          return `
+            <tr>
+              <td style="width: 52%;">
+                <div class="cmd-wrap">
+                  <code class="cmd">${safeCmd}</code>
+                  <button class="copy-btn" onclick="copyCmd(this, '${cmd.replace(/'/g, "\\'")}')">복사</button>
+                </div>
+              </td>
+              <td style="color: var(--muted);">${desc}</td>
+            </tr>
+          `;
+        }).join("");
+        return `
+          <article class="git-card">
+            <div class="git-card-header">
+              <h3>${sec.title}</h3>
+              <span class="badge" style="background:${sec.badgeBg}; color:${sec.badgeText};">${sec.badge}</span>
+            </div>
+            <table class="git-table">
+              <tbody>${rows}</tbody>
+            </table>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // 초기 렌더링
+    selectTab("nav", document.querySelector(".tab-btn.active"));
+    renderGitCheatsheet();
+  </script>
+</body>
+</html>
